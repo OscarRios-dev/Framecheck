@@ -1,0 +1,393 @@
+<!doctype html>
+<html lang="en">
+  <meta charset="utf-8" /><meta
+    name="viewport"
+    content="width=device-width,initial-scale=1"
+  /><title>Framecheck • Cut review</title>
+  <style>
+    * {
+      box-sizing: border-box;
+    }
+    body {
+      margin: 0;
+      background: #101114;
+      color: #eeeef1;
+      font: 15px/1.5 system-ui;
+    }
+    header,
+    nav,
+    footer {
+      display: flex;
+      gap: 16px;
+      align-items: center;
+      flex-wrap: wrap;
+    }
+    header {
+      border-bottom: 1px solid #38393d;
+      padding: 18px 4%;
+    }
+    strong {
+      font-size: 22px;
+      letter-spacing: -1px;
+      margin-right: auto;
+    }
+    strong:before {
+      content: "◩";
+      color: #ffac52;
+      margin-right: 10px;
+    }
+    button,
+    label {
+      background: #28292f;
+      color: white;
+      font: inherit;
+      cursor: pointer;
+      padding: 9px 14px;
+      border: 1px solid #45464b;
+      border-radius: 6px;
+    }
+    button:hover,
+    label:hover {
+      background: #393a41;
+    }
+    label {
+      color: #18191a;
+      background: #ffac52;
+      font-weight: 600;
+    }
+    label:hover {
+      background: #ffc27e;
+    }
+    input[type="file"] {
+      position: absolute;
+      opacity: 0;
+      width: 1px;
+    }
+    label:focus-within {
+      outline: 2px solid white;
+    }
+    main {
+      max-width: 1450px;
+      margin: auto;
+      padding: 2% 4%;
+    }
+    h1 {
+      font-size: 26px;
+      margin: 0;
+      overflow-wrap: anywhere;
+    }
+    p,
+    small,
+    footer {
+      color: #b6b6c1;
+    }
+    article {
+      display: grid;
+      grid-template-columns: minmax(0, 1fr) 350px;
+      gap: 28px;
+    }
+    section {
+      min-width: 0;
+    }
+    video {
+      width: 100%;
+      aspect-ratio: 16/9;
+      background: black;
+      display: block;
+    }
+    #screen {
+      position: relative;
+    }
+    #prompt {
+      position: absolute;
+      inset: 18% 10% auto;
+      padding: 14px;
+      text-align: center;
+      background: #1f2026;
+      border-radius: 7px;
+    }
+    aside {
+      border-left: 1px solid #38393d;
+      padding-left: 24px;
+      min-width: 0;
+    }
+    h2 {
+      font-size: 19px;
+      margin: 0 auto 0 0;
+    }
+    #items {
+      max-height: 60vh;
+      overflow: auto;
+      margin-top: 20px;
+    }
+    #items button {
+      width: 100%;
+      text-align: left;
+      margin-bottom: 8px;
+      padding: 14px;
+      border-color: transparent;
+      background: #1e1f24;
+    }
+    #items button[aria-pressed="true"] {
+      border-color: #ffac52;
+      background: #322923;
+    }
+    small {
+      display: block;
+      margin-top: 4px;
+    }
+    time {
+      float: right;
+      color: #ffbd76;
+      font: 14px monospace;
+    }
+    footer {
+      margin: 16px 0;
+      justify-content: space-between;
+      font: 14px monospace;
+    }
+    #tracks {
+      background:
+        repeating-linear-gradient(90deg, #36373c 0 1px, transparent 1px 10%),
+        #1c1d22;
+      position: relative;
+    }
+    #tracks div {
+      position: relative;
+      height: 22px;
+      border-bottom: 1px solid #101114;
+    }
+    #tracks button {
+      position: absolute;
+      min-width: 3px;
+      top: 3px;
+      height: 15px;
+      border: none;
+      padding: 0;
+      border-radius: 2px;
+    }
+    #cursor {
+      position: absolute;
+      height: 100%;
+      width: 2px;
+      background: white;
+      top: 0;
+      pointer-events: none;
+    }
+    input[type="range"] {
+      width: 100%;
+      accent-color: #ffac52;
+    }
+    select {
+      background: #27282d;
+      border: 1px solid #484951;
+      padding: 7px;
+      color: white;
+      border-radius: 5px;
+    }
+    @media (max-width: 850px) {
+      article {
+        grid-template-columns: 1fr;
+      }
+      aside {
+        padding: 0;
+        border: 0;
+      }
+      #prompt {
+        inset: 0 0 auto;
+        font-size: 13px;
+      }
+      header {
+        gap: 8px;
+      }
+      header button,
+      label {
+        padding: 7px;
+      }
+    }
+  </style>
+  <header>
+    <strong>Framecheck</strong><button id="save">Export JSON</button
+    ><label>Load video<input id="file" type="file" accept="video/*" /></label>
+  </header>
+  <main>
+    <h1 id="name"></h1>
+    <p id="info"></p>
+    <article>
+      <section>
+        <div id="screen">
+          <video controls playsinline></video>
+          <div id="prompt" role="status">
+            Load the original video to preview your findings. The file stays on
+            this device.
+          </div>
+        </div>
+        <footer><span id="now"></span><span id="end"></span></footer>
+        <div id="tracks"><i id="cursor"></i></div>
+        <input
+          id="scrub"
+          aria-label="Timeline in seconds"
+          type="range"
+          min="0"
+          step="0.001"
+        />
+        <p id="status"></p>
+      </section>
+      <aside>
+        <nav>
+          <h2 id="total"></h2>
+          <select id="filter" aria-label="Finding type">
+            <option value="">All checks</option>
+          </select>
+        </nav>
+        <div id="items"></div>
+      </aside>
+    </article>
+  </main>
+  <script>
+    const data = /*DATA*/ null;
+    const $ = (id) => document.getElementById(id);
+    const player = document.querySelector("video");
+    let current = 0,
+      source,
+      selected;
+    function stamp(t) {
+      const ms = Math.round(t * 1000);
+      return (
+        Math.floor(ms / 60000) +
+        ":" +
+        String(Math.floor(ms / 1000) % 60).padStart(2, "0") +
+        "." +
+        String(ms % 1000).padStart(3, "0")
+      );
+    }
+    function update(time) {
+      current = Math.min(time, data.duration);
+      $("now").textContent = stamp(current);
+      $("cursor").style.left = (100 * current) / data.duration + "%";
+      $("scrub").value = current;
+    }
+    function seek(time) {
+      update(time);
+      if (player.readyState) {
+        player.pause();
+        player.currentTime = current;
+      }
+    }
+    function choose(event) {
+      selected = event;
+      seek(event.start);
+      $("status").textContent =
+        event.kind +
+        " · " +
+        stamp(event.start) +
+        " – " +
+        stamp(event.end) +
+        " · " +
+        event.detail;
+      for (const button of $("items").children)
+        button.setAttribute("aria-pressed", button.event === event);
+    }
+    $("name").textContent = data.name;
+    $("info").textContent =
+      data.size +
+      "  /  " +
+      stamp(data.duration) +
+      "  /  " +
+      (data.audio ? "First audio stream checked" : "No audio stream");
+    $("end").textContent = stamp(data.duration);
+    $("scrub").max = data.duration;
+    $("scrub").oninput = (e) => seek(+e.target.value);
+    player.ontimeupdate = () => {
+      if (player.readyState) update(player.currentTime);
+    };
+    player.onloadedmetadata = () => {
+      player.currentTime = current;
+      $("prompt").hidden = true;
+    };
+    player.onerror = () => {
+      $("prompt").hidden = false;
+      $("prompt").textContent =
+        "Browser playback failed. Use the timestamps in your editor.";
+    };
+    $("file").onchange = (e) => {
+      const file = e.target.files[0];
+      if (!file) return;
+      if (file.size !== data.bytes || file.name !== data.name) {
+        $("prompt").hidden = false;
+        $("prompt").textContent = "Choose the original file: " + data.name;
+        return;
+      }
+      if (source) URL.revokeObjectURL(source);
+      source = URL.createObjectURL(file);
+      player.src = source;
+    };
+    const kinds = [...new Set(data.events.map((e) => e.kind))];
+    for (const kind of kinds) $("filter").add(new Option(kind, kind));
+    function render() {
+      $("items").replaceChildren();
+      $("tracks").replaceChildren($("cursor"));
+      const events = data.events.filter(
+        (e) => !$("filter").value || e.kind === $("filter").value,
+      );
+      $("total").textContent =
+        events.length + (events.length === 1 ? " finding" : " findings");
+      const lanes = new Map();
+      for (const e of events) {
+        if (!lanes.has(e.kind)) {
+          const lane = document.createElement("div");
+          $("tracks").append(lane);
+          lanes.set(e.kind, lane);
+        }
+        const bar = document.createElement("button");
+        bar.title = e.kind + " at " + stamp(e.start);
+        bar.setAttribute("aria-label", bar.title);
+        bar.style.left = 100 * Math.min(1, e.start / data.duration) + "%";
+        bar.style.width =
+          (100 * Math.max(0, Math.min(e.end, data.duration) - e.start)) /
+            data.duration +
+          "%";
+        bar.style.background = [
+          "#8a99b9",
+          "#ef9756",
+          "#82cfc0",
+          "#c699ef",
+          "#fd7272",
+          "#eedb72",
+          "#bfe978",
+        ][kinds.indexOf(e.kind)];
+        lanes.get(e.kind).append(bar);
+        const b = document.createElement("button");
+        b.event = e;
+        const time = document.createElement("time");
+        time.textContent = stamp(e.start);
+        const sub = document.createElement("small");
+        sub.textContent = e.detail;
+        b.append(time, e.kind, sub);
+        $("items").append(b);
+        b.onclick = () => choose(e);
+        bar.onclick = () => {
+          choose(e);
+          b.scrollIntoView({ block: "nearest" });
+        };
+      }
+      if (events.length)
+        choose(events.includes(selected) ? selected : events[0]);
+      else {
+        update(0);
+        $("status").textContent = "No findings at the configured thresholds.";
+      }
+    }
+    $("filter").onchange = render;
+    $("save").onclick = () => {
+      const a = document.createElement("a");
+      a.href = URL.createObjectURL(
+        new Blob([JSON.stringify(data, null, 2)], { type: "application/json" }),
+      );
+      a.download = "framecheck.json";
+      a.click();
+      setTimeout(() => URL.revokeObjectURL(a.href), 1000);
+    };
+    render();
+  </script>
+</html>

@@ -1,0 +1,17 @@
+{
+  "name": "framecheck",
+  "private": true,
+  "type": "module",
+  "version": "1.0.0",
+  "license": "MIT",
+  "scripts": {
+    "scan": "node cli.js",
+    "demo": "node demo.js",
+    "check": "prettier --check .",
+    "test": "node --test"
+  },
+  "devDependencies": {
+    "playwright-core": "1.66.1",
+    "prettier": "3.10.3"
+  }
+}
