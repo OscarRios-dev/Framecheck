@@ -6,7 +6,9 @@ Review a video export before delivery. Framecheck decodes a local file with FFmp
 
 ![Desktop review with caption text, timeline and thumbnail strip](docs/desktop.png)
 
-This is a local preview for Windows x64. Build the installer with [the Windows instructions](CONTRIBUTING.md). The 1.1.1 download below is the earlier browser demo.
+[Download Framecheck 2.0.0 Beta 2 for Windows x64 (70 MiB)](https://github.com/OscarRios-dev/Framecheck/releases/download/v2.0.0-beta.2/Framecheck_2.0.0-beta.2_x64-setup.exe) · [Release notes and checksums](https://github.com/OscarRios-dev/Framecheck/releases/tag/v2.0.0-beta.2)
+
+The installer is unsigned. Windows may display a warning. FFmpeg and FFprobe are included. See [build instructions](CONTRIBUTING.md) to compile from source. The 1.1.1 download below is the earlier browser demo.
 
 1. Start Framecheck from the Start menu. Drop one or more exports or use **Choose videos**. For caption checks include the matching SRT or WebVTT files in the same selection.
 2. Use the file menu above the player to switch between completed scans. **Stop queue** cancels the current scan and clears pending files.
