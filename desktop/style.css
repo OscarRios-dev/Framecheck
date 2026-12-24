@@ -3,14 +3,14 @@
 }
 :root {
   color-scheme: dark;
-  --a: #ffb351;
-  --line: #34373d;
-  --muted: #acb3bf;
+  --a: #76e5cb;
+  --line: #2b4052;
+  --muted: #b1c3d3;
 }
 body {
   margin: 0;
-  background: #121417;
-  color: #f6f6f6;
+  background: #0d1621;
+  color: #edf6fc;
   font:
     14px/1.5 "Segoe UI",
     system-ui;
@@ -26,7 +26,7 @@ label {
 header {
   padding: 13px 24px;
   border-bottom: 1px solid var(--line);
-  background: #191b1f;
+  background: #101e2c;
 }
 strong {
   font-size: 19px;
@@ -41,8 +41,8 @@ strong {
 button,
 input,
 select {
-  background: #24272d;
-  border: 1px solid #40444b;
+  background: #192d40;
+  border: 1px solid #39536b;
   border-radius: 5px;
   padding: 8px 12px;
   font: 500 13px system-ui;
@@ -51,17 +51,17 @@ select {
 }
 button:hover,
 select:hover {
-  background: #383c43;
+  background: #254159;
 }
 .primary,
 [aria-pressed="true"] {
   background: var(--a);
-  color: #17181b;
+  color: #08241e;
   border-color: transparent;
   font-weight: 650;
 }
 .primary:hover {
-  background: #ffc883;
+  background: #a0f5e2;
 }
 button:disabled {
   opacity: 0.55;
@@ -81,8 +81,8 @@ button:disabled {
   align-items: center;
   justify-content: center;
   flex-direction: column;
-  background: #171a1e;
-  border: 1px dashed #545961;
+  background: #112030;
+  border: 1px dashed #467085;
   border-radius: 12px;
 }
 .gate svg,
@@ -128,7 +128,7 @@ footer {
   gap: 20px;
 }
 #screen {
-  background: #050506;
+  background: #050a10;
   position: relative;
 }
 video {
@@ -162,7 +162,7 @@ h2 {
 }
 #timeline {
   position: relative;
-  background: #1d2025;
+  background: #152737;
   cursor: crosshair;
 }
 canvas {
@@ -235,7 +235,7 @@ aside {
 #items button.active,
 #items button:hover,
 #records button:hover {
-  background: #292d33;
+  background: #20364a;
   box-shadow: inset 2px 0 var(--color);
 }
 #items button:focus-visible {
@@ -251,9 +251,9 @@ small {
   font-size: 13px;
 }
 dialog {
-  background: #191c21;
+  background: #112233;
   color: inherit;
-  border: 1px solid #474a52;
+  border: 1px solid #425c74;
   border-radius: 10px;
   padding: 24px;
   width: 460px;
@@ -278,4 +278,32 @@ h2 {
 }
 [hidden] {
   display: none !important;
+}
+
+#live {
+  max-width: 180px;
+  color: var(--a);
+  border-color: #396a69;
+  background: #122d34;
+}
+#notice {
+  min-width: 0;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+  overflow: hidden;
+}
+header > *:not(#notice) {
+  flex-shrink: 0;
+}
+@media (max-width: 1050px) {
+  header {
+    padding: 12px;
+    gap: 6px;
+  }
+  #live {
+    max-width: 136px;
+  }
+  header button {
+    padding: 8px;
+  }
 }

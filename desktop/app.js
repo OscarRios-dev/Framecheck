@@ -4,16 +4,23 @@ const $ = (id) => document.getElementById(id),
   api = window.__TAURI__,
   jobs = [],
   pending = [],
-  colors = [
-    "#ffb351",
-    "#77cfc0",
-    "#cc9af2",
-    "#95aedf",
-    "#f18388",
-    "#d7dc88",
-    "#95ceff",
-    "#e1ac96",
-  ];
+  colors = {
+    "Black frames": "#7ae4cb",
+    Freeze: "#bea4ff",
+    "Fast caption": "#ff93b5",
+    Silence: "#85caff",
+    Peak: "#ff8681",
+    Resolution: "#d3e98e",
+    "Missing audio": "#f4cb84",
+    "Size change": "#92aaff",
+  };
+const cache = new WeakMap();
+function keyOrNull(e) {
+  return e ? key(e) : null;
+}
+function key(e) {
+  return JSON.stringify([e.kind, e.start, e.end, e.detail]);
+}
 let data,
   active,
   visible = [],
@@ -61,6 +68,20 @@ function analyze(raw, subs, rules) {
       peaks.push(Math.pow(10, +l.split("=")[1] / 20));
   }
   events.push(...scan.finish());
+  const result = {
+    ...d,
+    peaks,
+    id: crypto.randomUUID(),
+    date: new Date().toLocaleString(),
+  };
+  cache.set(result, { base: events, subs, states: new Map() });
+  evaluateRules(result, rules);
+  return result;
+}
+function evaluateRules(d, rules) {
+  const { base, subs, states } = cache.get(d);
+  for (const e of d.events || []) states.set(key(e), e.state);
+  const events = base.slice();
   if (subs) events.push(...captions(subs, rules.cps));
   if (rules.size && d.size !== rules.size)
     events.push({
@@ -76,14 +97,9 @@ function analyze(raw, subs, rules) {
       end: d.duration,
       detail: "Audio required by profile",
     });
-  return {
-    ...d,
-    rules,
-    events: events.sort((a, b) => a.start - b.start),
-    peaks,
-    id: crypto.randomUUID(),
-    date: new Date().toLocaleString(),
-  };
+  for (const e of events) e.state = states.get(key(e));
+  d.events = events.sort((a, b) => a.start - b.start);
+  d.rules = rules;
 }
 function report({ path, peaks, ...rest }) {
   return rest;
@@ -138,7 +154,8 @@ async function add(files) {
         cue,
         rules,
       );
-      jobs.push({ ...result, path });
+      result.path = path;
+      jobs.push(result);
       $("queue").add(
         new Option(
           result.name + " · " + result.events.length + " findings",
@@ -166,10 +183,20 @@ function show(i) {
   $("start").hidden = true;
   $("desk").hidden = false;
   $("queue").value = i;
+  refreshRules();
+  $("fallback").hidden = true;
+  v.src = data.url || api.core.convertFileSrc(data.path);
+  draw(data);
+  render();
+}
+function refreshRules() {
+  $("live").value = data.rules.name;
+  $("live").title = describe(data.rules);
+  const filter = $("filter").value;
   $("info").textContent = [
     data.size,
     data.audio ? "Audio checked" : "No audio",
-    data.rules.name,
+    data.rules.size ? "Target " + data.rules.size : "Any size",
   ].join("  /  ");
   $("end").textContent = stamp(data.duration);
   $("seek").max = data.duration;
@@ -180,17 +207,14 @@ function show(i) {
       (k) => new Option(k, k),
     ),
   );
-  $("fallback").hidden = true;
-  v.src = data.url || api.core.convertFileSrc(data.path);
-  draw(data);
-  render();
+  return filter;
 }
 function draw(d) {
   const wave = $("wave"),
     ctx = wave.getContext("2d");
   wave.hidden = !d.peaks.length;
   ctx.clearRect(0, 0, 1440, 60);
-  ctx.fillStyle = "#70b6b0";
+  ctx.fillStyle = "#73bfc6";
   d.peaks.forEach((p, i) => {
     let h = Math.min(30, 30 * p);
     ctx.fillRect(
@@ -215,7 +239,7 @@ function draw(d) {
     else preview.removeAttribute("src");
   };
 }
-function render(prefer) {
+function render(prefer, keepTime = false) {
   const f = $("filter").value;
   visible = data.events.filter(
     (e) => !f || (f === "pending" ? !e.state : e.kind === f),
@@ -226,7 +250,7 @@ function render(prefer) {
   for (const e of visible) {
     if (!lanes.has(e.kind)) {
       let lane = node($("lanes"), "div", "");
-      lane.style.setProperty("--color", colors[lanes.size % colors.length]);
+      lane.style.setProperty("--color", colors[e.kind] || "#b7d8ff");
       lanes.set(e.kind, lane);
     }
     const lane = lanes.get(e.kind),
@@ -253,7 +277,7 @@ function render(prefer) {
     " of " +
     data.events.length +
     " reviewed";
-  choose(visible.includes(prefer) ? prefer : visible[0]);
+  choose(visible.includes(prefer) ? prefer : visible[0], keepTime);
 }
 function update(t) {
   point = Math.max(0, Math.min(data.duration, t));
@@ -268,9 +292,15 @@ function seek(t) {
   update(t);
   if (v.readyState) v.currentTime = point;
 }
-function choose(e) {
+function choose(e, keepTime = false) {
+  if (keepTime) {
+    if (loop && keyOrNull(active) !== keyOrNull(e)) {
+      loop = false;
+      $("loop").setAttribute("aria-pressed", "false");
+    }
+    if (v.readyState) update(v.currentTime);
+  } else seek(e?.start || 0);
   active = e;
-  seek(e?.start || 0);
   $("review").disabled = $("ignore").disabled = !e;
   $("loop").disabled = !e || !v.readyState;
   $("index").textContent = e
@@ -416,6 +446,11 @@ function populate() {
     ...builtin.map((n) => new Option(n, n)),
     ...custom.map((r) => new Option(r.name, r.name)),
   );
+  $("live").replaceChildren(
+    ...Array.from($("preset").options, (o) => o.cloneNode(true)),
+  );
+  $("live").value = profile.name;
+  $("live").title = describe(profile);
 }
 populate();
 function fill(r) {
@@ -427,19 +462,53 @@ function fill(r) {
   $("cps").value = r.cps;
 }
 $("profiles").onclick = () => {
-  fill(profile);
+  fill(data?.rules || profile);
   $("settings").showModal();
 };
-$("preset").onchange = (e) => {
-  const n = e.target.selectedIndex;
-  if (n >= builtin.length) return fill(custom[n - builtin.length]);
-  fill({
-    name: e.target.value,
-    size: ["", "1920x1080", "1080x1920", "", "1920x1080"][n],
-    audio: n > 0,
-    cps: n === 2 ? 17 : 20,
-  });
-};
+function describe(r) {
+  return [
+    r.size || "Any size",
+    r.cps + " chars/s",
+    r.audio ? "Audio required" : "Audio optional",
+  ].join(" · ");
+}
+const overrides = JSON.parse(localStorage.overrides || "{}");
+function preset(select) {
+  const n = select.selectedIndex;
+  return n >= builtin.length
+    ? custom[n - builtin.length]
+    : overrides[select.value] || {
+        name: select.value,
+        size: ["", "1920x1080", "1080x1920", "", "1920x1080"][n],
+        audio: n > 0,
+        cps: n === 2 ? 17 : 20,
+      };
+}
+function apply(r) {
+  profile = r;
+  localStorage.profile = JSON.stringify(r);
+  $("live").value = r.name;
+  $("live").title = describe(r);
+  if (data) {
+    const prev = keyOrNull(active);
+    evaluateRules(data, r);
+    const filter = refreshRules();
+    if ([...$("filter").options].some((o) => o.value === filter))
+      $("filter").value = filter;
+    $("queue").selectedOptions[0].textContent =
+      data.name + " · " + data.events.length + " findings";
+    render(
+      data.events.find((e) => key(e) === prev),
+      true,
+    );
+    persist();
+  }
+  $("notice").textContent = data
+    ? "Updated · " + data.events.length + " findings"
+    : "Ready · " + r.name;
+}
+$("live").onchange = (e) => apply(preset(e.target));
+$("preset").onchange = (e) => fill(preset(e.target));
 $("cancel").onclick = () => $("settings").close();
 $("rules").onsubmit = (e) => {
   e.preventDefault();
@@ -454,10 +523,12 @@ $("rules").onsubmit = (e) => {
     custom = [profile, ...custom.filter((r) => r.name !== name)];
     localStorage.presets = JSON.stringify(custom);
     populate();
+  } else {
+    overrides[name] = profile;
+    localStorage.overrides = JSON.stringify(overrides);
   }
-  localStorage.profile = JSON.stringify(profile);
+  apply(profile);
   $("settings").close();
-  $("notice").textContent = "Next scan · " + profile.name;
 };
 $("open").onclick = $("browse").onclick = async () => {
   if (!api) {

@@ -7,7 +7,8 @@
     ><span id="notice" role="status"></span
     ><button id="stop" hidden>Stop queue</button
     ><button id="history">History</button
-    ><button id="profiles">Review profile</button
+    ><select id="live" aria-label="Active review profile"></select
+    ><button id="profiles">Edit profile</button
     ><button class="primary" id="open">Open files</button>
   </header>
   <main id="start">
@@ -104,7 +105,10 @@
   <dialog id="settings">
     <form id="rules">
       <h2>Review profile</h2>
-      <p>Applies to the next scan. Presets are editable starting points.</p>
+      <p>
+        Apply to the open video and future scans. Other videos in the queue keep
+        their settings.
+      </p>
       <label
         >Preset<select id="preset">
           <option>General</option>
@@ -136,7 +140,7 @@
       </div>
       <p id="feedback" role="status"></p>
       <div class="row">
-        <button class="primary">Save profile</button
+        <button class="primary">Save &amp; apply</button
         ><button type="button" id="cancel">Cancel</button>
       </div>
     </form>

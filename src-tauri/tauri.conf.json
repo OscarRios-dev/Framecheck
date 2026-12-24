@@ -1,6 +1,6 @@
 {
   "productName": "Framecheck",
-  "version": "2.0.0-beta.1",
+  "version": "2.0.0-beta.2",
   "identifier": "dev.oscarrios.framecheck",
   "build": {
     "frontendDist": "../desktop",

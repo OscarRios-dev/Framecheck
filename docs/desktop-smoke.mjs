@@ -53,6 +53,38 @@ try {
     assert.match(await page.innerText("#items"), /Fast caption/);
     assert.match(await page.innerText("#items"), /Black frames/);
     await page.click("#review");
+    const clock = () =>
+      page.evaluate(() => document.querySelector("video").currentTime);
+    const change = (name) => page.selectOption("#live", name);
+    const at = await clock();
+    await change("Shorts / Reels");
+    assert.ok(Math.abs((await clock()) - at) < 0.01);
+    assert.match(await page.innerText("#items"), /1080x1920/);
+    assert.match(await page.innerText("#items"), /Missing audio/);
+    assert.match(await page.innerText("#items"), /Reviewed/);
+    await change("General");
+    assert.doesNotMatch(
+      await page.innerText("#items"),
+      /Resolution|Missing audio/,
+    );
+    assert.match(await page.innerText("#items"), /Reviewed/);
+    await page.click("#profiles");
+    await page.fill("#custom", "Relaxed");
+    await page.fill("#cps", "80");
+    await page.click("#rules .primary");
+    assert.doesNotMatch(await page.innerText("#items"), /Fast caption/);
+    await change("General");
+    assert.match(await page.innerText("#items"), /Fast caption/);
+    await page.click("#play");
+    await change("YouTube HD");
+    await page.waitForTimeout(280);
+    assert.ok((await clock()) > at + 0.1);
+    await page.click("#play");
+    await change("General");
+    console.log(
+      "Profile changes preserve position, playback and reviews. Caption, size and audio checks passed.",
+    );
+
     await page.click("#next");
     await page.click("#forward");
     console.log(await page.innerText("#time"));
