@@ -153,10 +153,30 @@ test("decode and review a synthetic clip", async (t) => {
     ]);
     const file = run(process.execPath, [resolve("cli.js"), "silent clip.mp4"]);
     await page.goto(pathToFileURL(join(cwd, file)).href);
-    assert.match(await page.innerText("#items"), /Silence/);
+    await page.selectOption("#filter", "Silence", { timeout: 4000 });
+    assert.match(
+      await page.innerText("#status"),
+      /Silence · 0:00.000 – 0:10.000/,
+    );
   });
 });
 
+test("silence metadata keeps separate intervals and closes the final one", () => {
+  const d = detector(10);
+  for (const line of [
+    "lavfi.silence_start=0",
+    "lavfi.silence_end=1.25",
+    "lavfi.silence_start=7.5",
+  ])
+    d.line(line);
+  assert.deepEqual(
+    d.finish().map((e) => [e.kind, e.start, e.end]),
+    [
+      ["Silence", 0, 1.25],
+      ["Silence", 7.5, 10],
+    ],
+  );
+});
 test("empty report at phone width", async (t) => {
   const browser = await chromium.launch({
     channel: "chrome",

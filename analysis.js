@@ -66,8 +66,9 @@ export function detector(duration) {
       add("Freeze", frozen, number("freeze_end"), "Little or no frame change");
       frozen = undefined;
     }
-    if (value.includes("silence_start:")) silent = number("silence_start");
-    if (value.includes("silence_end:")) {
+    if (value.startsWith("lavfi.silence_start="))
+      silent = number("silence_start");
+    if (value.startsWith("lavfi.silence_end=")) {
       add("Silence", silent, number("silence_end"), "Below −50 dB");
       silent = undefined;
     }

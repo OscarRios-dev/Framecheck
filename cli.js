@@ -76,7 +76,7 @@ if (audio)
     "-map",
     "0:a:0",
     "-af",
-    "silencedetect=n=-50dB:d=0.75,aresample=48000,asetnsamples=n=4800:p=0,astats=metadata=1:reset=1:measure_perchannel=none:measure_overall=Peak_level,ametadata=print:key=lavfi.astats.Overall.Peak_level:file=-",
+    "aresample=48000,asetnsamples=n=4800:p=0,astats=metadata=1:reset=1:measure_perchannel=none:measure_overall=Peak_level,silencedetect=n=-50dB:d=0.75,ametadata=print:file=-",
   );
 const proc = spawn("ffmpeg", [...args, "-f", "null", "-"], {
   stdio: ["ignore", "pipe", "pipe"],
@@ -99,9 +99,7 @@ createInterface({ input: proc.stderr }).on("line", (line) => {
       });
     previousSize = dimensions;
   }
-  if (
-    /\[(?:Parsed_)?(?:blackdetect|freezedetect|silencedetect)[_ @]/.test(line)
-  )
+  if (/\[(?:Parsed_)?(?:blackdetect|freezedetect)[_ @]/.test(line))
     scan.line(line);
 });
 const [code] = await once(proc, "close");
