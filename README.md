@@ -4,7 +4,7 @@ Review a video export before delivery. Framecheck decodes a local file with FFmp
 
 ![A ten-second calibration clip with four findings on the timeline](docs/report.png)
 
-[Download the sample kit](https://github.com/OscarRios-dev/Framecheck/releases/download/v1.1.0/review.zip). Extract it, open review.html and choose **Load video** to select pattern.mp4. The black interval starts two seconds in. The final shot stops moving just before eight seconds.
+[Download the sample kit](https://github.com/OscarRios-dev/Framecheck/releases/download/v1.1.1/review.zip). Extract it, open review.html and choose **Load video** to select pattern.mp4. The black interval starts two seconds in. The final shot stops moving just before eight seconds.
 
 ## Review a cut
 

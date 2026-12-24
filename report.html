@@ -8,259 +8,289 @@
     * {
       box-sizing: border-box;
     }
+    :root {
+      color-scheme: dark;
+      --line: #323438;
+      --accent: #ffb351;
+      --dim: #b3bac1;
+    }
     body {
       margin: 0;
-      background: #101114;
-      color: #eeeef1;
-      font: 15px/1.5 system-ui;
+      background: #121315;
+      color: #f3f4f6;
+      font: 15px/1.4 system-ui;
     }
     header,
     nav,
-    footer {
+    footer,
+    .meta {
       display: flex;
-      gap: 16px;
       align-items: center;
+      gap: 12px;
       flex-wrap: wrap;
     }
     header {
-      border-bottom: 1px solid #38393d;
-      padding: 18px 4%;
+      padding: 12px 3%;
+      border-bottom: 1px solid var(--line);
     }
     strong {
-      font-size: 22px;
-      letter-spacing: -1px;
+      font-size: 20px;
+      letter-spacing: -0.8px;
       margin-right: auto;
     }
     strong:before {
       content: "◩";
-      color: #ffac52;
-      margin-right: 10px;
+      color: var(--accent);
+      margin-right: 9px;
     }
     button,
-    label {
-      background: #28292f;
-      color: white;
-      font: inherit;
+    label,
+    select {
+      border: 1px solid #424549;
+      background: #212326;
+      color: inherit;
+      font: 500 14px system-ui;
+      padding: 8px 12px;
+      border-radius: 4px;
       cursor: pointer;
-      padding: 9px 14px;
-      border: 1px solid #45464b;
-      border-radius: 6px;
     }
     button:hover,
+    select:hover {
+      background: #333638;
+    }
+    button:disabled {
+      color: #a4a8ae;
+      cursor: default;
+    }
+    label,
+    #loop[aria-pressed="true"] {
+      background: var(--accent);
+      color: #171513;
+      border-color: transparent;
+      font-weight: 650;
+    }
     label:hover {
-      background: #393a41;
+      background: #ffc579;
     }
-    label {
-      color: #18191a;
-      background: #ffac52;
-      font-weight: 600;
-    }
-    label:hover {
-      background: #ffc27e;
-    }
-    input[type="file"] {
+    #file {
       position: absolute;
       opacity: 0;
       width: 1px;
     }
+    :focus-visible,
     label:focus-within {
       outline: 2px solid white;
+      outline-offset: 2px;
     }
     main {
-      max-width: 1450px;
       margin: auto;
-      padding: 2% 4%;
+      max-width: 1580px;
+      padding: 0 3% 20px;
+    }
+    .meta {
+      padding: 17px 0;
+      gap: 6px 20px;
+    }
+    h1,
+    h2,
+    p {
+      margin: 0;
     }
     h1 {
-      font-size: 26px;
-      margin: 0;
-      overflow-wrap: anywhere;
+      font-size: 19px;
+      letter-spacing: -0.4px;
     }
-    p,
-    small,
-    footer {
-      color: #b6b6c1;
+    h2 {
+      font-size: 17px;
+      margin-right: auto;
+    }
+    #info,
+    #position,
+    footer,
+    time {
+      font:
+        13px ui-monospace,
+        Consolas,
+        monospace;
+      color: var(--dim);
     }
     article {
       display: grid;
-      grid-template-columns: minmax(0, 1fr) 350px;
-      gap: 28px;
+      grid-template-columns: minmax(0, 1fr) 325px;
+      gap: 24px;
     }
-    section {
+    section,
+    aside {
       min-width: 0;
     }
-    video {
-      width: 100%;
-      aspect-ratio: 16/9;
-      background: black;
-      display: block;
+    main {
+      overflow-wrap: anywhere;
     }
     #screen {
       position: relative;
+      background: black;
+    }
+    video {
+      display: block;
+      width: 100%;
+      aspect-ratio: 16/9;
+      max-height: 54vh;
     }
     #prompt {
       position: absolute;
-      inset: 18% 10% auto;
-      padding: 14px;
+      inset: 28% 10% auto;
       text-align: center;
-      background: #1f2026;
-      border-radius: 7px;
+      color: var(--dim);
+      padding: 10px;
+      background: #17191b;
     }
     aside {
-      border-left: 1px solid #38393d;
-      padding-left: 24px;
-      min-width: 0;
-    }
-    h2 {
-      font-size: 19px;
-      margin: 0 auto 0 0;
+      border-left: 1px solid var(--line);
+      padding-left: 20px;
     }
     #items {
-      max-height: 60vh;
+      margin-top: 14px;
+      max-height: 68vh;
       overflow: auto;
-      margin-top: 20px;
     }
     #items button {
+      display: block;
       width: 100%;
       text-align: left;
-      margin-bottom: 8px;
-      padding: 14px;
-      border-color: transparent;
-      background: #1e1f24;
+      border: 0;
+      border-top: 1px solid var(--line);
+      border-radius: 0;
+      padding: 16px 12px 16px 28px;
+      background: transparent;
+      position: relative;
+      font-weight: 600;
+    }
+    #items button:before {
+      content: "";
+      position: absolute;
+      left: 10px;
+      top: 21px;
+      width: 8px;
+      height: 8px;
+      background: var(--ink);
+    }
+    #items button:hover {
+      background: #202225;
     }
     #items button[aria-pressed="true"] {
-      border-color: #ffac52;
-      background: #322923;
+      background: #292b2f;
+      box-shadow: inset 2px 0 var(--ink);
+    }
+    #items button:focus-visible {
+      outline-offset: -3px;
     }
     small {
       display: block;
+      color: var(--dim);
+      font: 13px/1.5 system-ui;
       margin-top: 4px;
     }
     time {
       float: right;
-      color: #ffbd76;
-      font: 14px monospace;
+      margin: 3px 0 3px 8px;
     }
     footer {
-      margin: 16px 0;
       justify-content: space-between;
-      font: 14px monospace;
+      margin: 12px 0 8px;
+    }
+    #now {
+      color: var(--accent);
+      font-size: 16px;
     }
     #tracks {
-      background:
-        repeating-linear-gradient(90deg, #36373c 0 1px, transparent 1px 10%),
-        #1c1d22;
       position: relative;
+      background:
+        repeating-linear-gradient(90deg, #393b40 0 1px, transparent 1px 10%),
+        #1d1f22;
     }
     #tracks div {
+      height: 24px;
       position: relative;
-      height: 22px;
-      border-bottom: 1px solid #101114;
+      border-bottom: 1px solid #121315;
     }
     #tracks button {
       position: absolute;
+      top: 4px;
+      height: 16px;
       min-width: 3px;
-      top: 3px;
-      height: 15px;
-      border: none;
       padding: 0;
-      border-radius: 2px;
+      border: 0;
+      border-radius: 1px;
+    }
+    #tracks button[aria-pressed="true"] {
+      outline: 1px solid white;
+      outline-offset: 1px;
+    }
+    #tracks button:focus-visible {
+      outline: 2px solid white;
     }
     #cursor {
       position: absolute;
+      top: 0;
       height: 100%;
       width: 2px;
       background: white;
-      top: 0;
+      z-index: 1;
       pointer-events: none;
     }
-    input[type="range"] {
+    #scrub {
       width: 100%;
-      accent-color: #ffac52;
+      margin: 6px 0;
+      accent-color: var(--accent);
     }
-    select {
-      background: #27282d;
-      border: 1px solid #484951;
-      padding: 7px;
-      color: white;
-      border-radius: 5px;
+    #transport {
+      gap: 8px;
     }
-    @media (max-width: 850px) {
+    #loop {
+      margin-left: auto;
+    }
+    #status {
+      margin-top: 12px;
+      font-size: 14px;
+      color: #c6cbd2;
+    }
+    @media (max-width: 900px) {
       article {
-        grid-template-columns: 1fr;
+        grid-template-columns: minmax(0, 1fr);
       }
       aside {
         padding: 0;
         border: 0;
       }
+      video {
+        max-height: none;
+      }
+    }
+    @media (max-width: 500px) {
+      strong {
+        font-size: 16px;
+      }
+      strong:before {
+        margin-right: 4px;
+      }
+      header,
+      #transport {
+        gap: 5px;
+      }
+      button,
+      label {
+        padding: 8px 6px;
+        font-size: 13px;
+      }
       #prompt {
         inset: 0 0 auto;
         font-size: 13px;
       }
-      header {
-        gap: 8px;
+      #info {
+        font-size: 12px;
       }
-      header button,
-      label {
-        padding: 7px;
-      }
-    }
-    #transport {
-      gap: 8px;
-      margin: 12px 0;
-    }
-    #transport button {
-      padding: 7px 10px;
-    }
-    #loop {
-      margin-left: auto;
-      color: #ffbd76;
-    }
-    #loop[aria-pressed="true"] {
-      background: #ffac52;
-      color: #17181a;
-    }
-    button:disabled {
-      color: #aaa !important;
-      cursor: default;
-    }
-    :focus-visible {
-      outline: 2px solid white;
-      outline-offset: 2px;
-    }
-    #prompt,
-    #status,
-    #items {
-      overflow-wrap: anywhere;
-    }
-    #items {
-      padding: 4px;
-    }
-    #cursor {
-      z-index: 1;
-    }
-    #tracks button {
-      max-width: 100%;
-    }
-    #tracks button[aria-pressed="true"] {
-      outline: 2px solid white;
-      outline-offset: 1px;
-    }
-    #scrub {
-      margin: 10px 0 0;
-    }
-    footer {
-      margin: 10px 0;
-    }
-    @media (max-width: 850px) {
-      article {
-        grid-template-columns: minmax(0, 1fr);
-      }
-      #loop {
-        margin-left: 0;
-      }
-      #transport button {
-        font-size: 14px;
+      #position {
+        font-size: 12px;
       }
     }
   </style>
@@ -269,8 +299,10 @@
     ><label>Load video<input id="file" type="file" accept="video/*" /></label>
   </header>
   <main>
-    <h1 id="name"></h1>
-    <p id="info"></p>
+    <div class="meta">
+      <h1 id="name"></h1>
+      <p id="info"></p>
+    </div>
     <article>
       <section>
         <div id="screen">
@@ -507,6 +539,7 @@
         ][kinds.indexOf(e.kind)];
         lanes.get(e.kind).append(bar);
         const b = document.createElement("button");
+        b.style.setProperty("--ink", bar.style.background);
         b.event = e;
         const time = document.createElement("time");
         time.textContent = stamp(e.start);
