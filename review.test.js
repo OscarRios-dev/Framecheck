@@ -52,6 +52,9 @@ test("decode and review a synthetic clip", async (t) => {
   });
   await page.goto(pathToFileURL(join(cwd, demo)).href);
   assert.equal(await page.locator("#items button").count(), 4);
+  assert.ok(await page.isDisabled("#loop"));
+  await page.setInputFiles("#file", join(cwd, "reports/pattern.srt"));
+  assert.match(await page.innerText("#prompt"), /original file/);
   await page.setInputFiles("#file", join(cwd, "reports/pattern.mp4"));
   await page.waitForFunction(
     () => document.querySelector("video").readyState >= 2,
@@ -72,7 +75,20 @@ test("decode and review a synthetic clip", async (t) => {
   await page.waitForFunction(() => !document.querySelector("video").seeking);
   await page.waitForTimeout(600);
   if (process.env.PREVIEW) await page.screenshot({ path: "docs/report.png" });
+  await page.click("#prev");
+  assert.match(await page.innerText("#status"), /Black frames/);
+  await page.click("#loop");
+  await page.waitForFunction(
+    () => document.querySelector("video").currentTime > 2.1,
+  );
+  await page.waitForFunction(
+    () => document.querySelector("video").currentTime < 2,
+  );
+  await page.click("#next");
+  assert.equal(await page.getAttribute("#loop", "aria-pressed"), "false");
+  assert.match(await page.innerText("#status"), /Fast caption/);
   await page.selectOption("#filter", "Freeze");
+  assert.ok(await page.isDisabled("#next"));
   assert.equal(await page.locator("#items button").count(), 1);
   assert.match(await page.innerText("#status"), /0:07.960/);
   await page.setViewportSize({ width: 375, height: 800 });
@@ -139,4 +155,39 @@ test("decode and review a synthetic clip", async (t) => {
     await page.goto(pathToFileURL(join(cwd, file)).href);
     assert.match(await page.innerText("#items"), /Silence/);
   });
+});
+
+test("empty report at phone width", async (t) => {
+  const browser = await chromium.launch({
+    channel: "chrome",
+    chromiumSandbox: true,
+  });
+  t.after(() => browser.close());
+  const page = await browser.newPage({ viewport: { width: 320, height: 700 } });
+  const template = await readFile("report.html", "utf8");
+  await page.setContent(
+    template.replace(
+      "/*DATA*/ null",
+      JSON.stringify({
+        name: "x".repeat(180),
+        duration: 10,
+        size: "640x360",
+        events: [],
+        samples: [{ width: 320, issues: [] }],
+      }),
+    ),
+  );
+  assert.ok(await page.isDisabled("#next"));
+  assert.match(await page.innerText("main"), /No (issues|findings)/);
+  assert.ok(
+    await page.evaluate(
+      () => document.documentElement.scrollWidth <= innerWidth,
+    ),
+  );
+  await page.focus("input[type=range]");
+  assert.ok(
+    await page
+      .locator("input[type=range]")
+      .evaluate((el) => el === document.activeElement),
+  );
 });

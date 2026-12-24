@@ -4,7 +4,13 @@ Review a video export before delivery. Framecheck decodes a local file with FFmp
 
 ![A ten-second calibration clip with four findings on the timeline](docs/report.png)
 
-[Download the sample kit](https://github.com/OscarRios-dev/Framecheck/releases/download/v1.0.0/review.zip). Extract it, open review.html and choose **Load video** to select pattern.mp4. The black interval starts two seconds in. The final shot stops moving just before eight seconds.
+[Download the sample kit](https://github.com/OscarRios-dev/Framecheck/releases/download/v1.1.0/review.zip). Extract it, open review.html and choose **Load video** to select pattern.mp4. The black interval starts two seconds in. The final shot stops moving just before eight seconds.
+
+## Review a cut
+
+1. Choose **Black frames** in the sample list or select its timeline marker. The playhead moves to 0:02.000. You can inspect timestamps before loading the clip.
+2. With the original loaded, choose **Loop ±1 s** to replay the finding with one extra second on each side, clipped to the video boundaries. **Stop loop** pauses playback. A full-length resolution warning loops the whole clip.
+3. Use **Previous** and **Next** to cycle through the filtered list. Selecting another finding, changing the filter or dragging the report slider ends the loop. Tab to a control and press Space to activate it. The slider also accepts arrow keys.
 
 ## Scan an export
 
