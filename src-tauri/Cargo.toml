@@ -1,0 +1,12 @@
+[package]
+name="framecheck"
+version="2.0.0-beta.1"
+edition="2021"
+[build-dependencies]
+tauri-build= { version = "2", features = [] }
+[dependencies]
+tauri= {version="2",features= ["protocol-asset"] }
+tauri-plugin-dialog="2"
+serde_json="1"
+[profile.release]
+strip=true

@@ -2,6 +2,25 @@
 
 Review a video export before delivery. Framecheck decodes a local file with FFmpeg and puts potential problems on a timeline. Click a marker to inspect the cut in context.
 
+## Windows desktop beta
+
+![Desktop review with caption text, timeline and thumbnail strip](docs/desktop.png)
+
+This is a local preview for Windows x64. Build the installer with [the Windows instructions](CONTRIBUTING.md). The 1.1.1 download below is the earlier browser demo.
+
+1. Start Framecheck from the Start menu. Drop one or more exports or use **Choose videos**. For caption checks include the matching SRT or WebVTT files in the same selection.
+2. Use the file menu above the player to switch between completed scans. **Stop queue** cancels the current scan and clears pending files.
+3. Select a row, loop the cut, or step with the left and right arrows. Steps use average frame rate. Playback and seeking depend on WebView2 codecs. When preview is unavailable, review the timestamps in your editor.
+4. Mark a finding **Reviewed** or **Intentional**. Press the same button again to undo. Filter by **Unreviewed** to finish the pass. Export JSON includes all findings and their states.
+5. Open **History** to compare the current export against a previous report. Matching uses the same check and a start time within 100 ms. Changes in duration or detail alone do not register as new.
+6. Choose **Review profile** before scanning to set dimensions, caption speed and required audio. Presets are examples. Give custom settings a name to save them locally or exchange JSON with another editor.
+
+Analysis stays on your machine. History retains up to 15 reports including filenames and flagged caption text. Clear it from History. No account or telemetry. Review [privacy and limitations](SECURITY.md) before sharing.
+
+[Changes](CHANGELOG.md) ? [Roadmap](docs/ROADMAP.md)
+
+## Standalone HTML demo
+
 ![A ten-second calibration clip with four findings on the timeline](docs/report.png)
 
 [Download the sample kit](https://github.com/OscarRios-dev/Framecheck/releases/download/v1.1.1/review.zip). Extract it, open review.html and choose **Load video** to select pattern.mp4. The black interval starts two seconds in. The final shot stops moving just before eight seconds.
@@ -10,7 +29,7 @@ Review a video export before delivery. Framecheck decodes a local file with FFmp
 
 1. Choose **Black frames** in the sample list or select its timeline marker. The playhead moves to 0:02.000. You can inspect timestamps before loading the clip.
 2. With the original loaded, choose **Loop ±1 s** to replay the finding with one extra second on each side, clipped to the video boundaries. **Stop loop** pauses playback. A full-length resolution warning loops the whole clip.
-3. Use **Previous** and **Next** to cycle through the filtered list. Selecting another finding, changing the filter or dragging the report slider ends the loop. Tab to a control and press Space to activate it. The slider also accepts arrow keys.
+3. Use **Previous** and **Next** to cycle through the filtered list. Selecting another finding, changing the filter or dragging the report slider ends the loop. Tab to a control and press Space to activate it. In newly generated CLI reports the slider steps by average frame duration with arrow keys, or one second with Shift. Choose **Load original** to attach the scanned video.
 
 ## Scan an export
 

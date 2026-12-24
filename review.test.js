@@ -135,6 +135,30 @@ test("decode and review a synthetic clip", async (t) => {
     await page.goto(pathToFileURL(join(cwd, report)).href);
     assert.match(await page.innerText("#items"), /320x240 → 640x360/);
   });
+  await t.test("80 ms of black in the middle and at EOF", async () => {
+    run("ffmpeg", [
+      "-v",
+      "error",
+      "-f",
+      "lavfi",
+      "-i",
+      "testsrc2=size=320x180:rate=25:duration=5",
+      "-vf",
+      "drawbox=color=black:t=fill:enable='between(n,25,26)+gte(n,123)'",
+      "-c:v",
+      "libx264",
+      "two.mp4",
+    ]);
+    const file = run(process.execPath, [resolve("cli.js"), "two.mp4"]);
+    await page.goto(pathToFileURL(join(cwd, file)).href);
+    await page.selectOption("#filter", "Black frames", { timeout: 4000 });
+    assert.equal(await page.locator("#items button").count(), 2);
+    await page.click("#next");
+    assert.match(await page.innerText("#status"), /0:04.920 – 0:05.000/);
+    await page.focus("#scrub");
+    await page.keyboard.press("ArrowRight");
+    assert.equal(await page.innerText("#now"), "0:04.960");
+  });
   await t.test("silent stream and spaces in local path", async () => {
     run("ffmpeg", [
       "-v",

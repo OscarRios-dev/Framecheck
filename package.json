@@ -8,9 +8,11 @@
     "scan": "node cli.js",
     "demo": "node demo.js",
     "check": "prettier --check .",
-    "test": "node --test"
+    "test": "node --test",
+    "desktop": "tauri build --bundles nsis"
   },
   "devDependencies": {
+    "@tauri-apps/cli": "^2.13.1",
     "playwright-core": "1.66.1",
     "prettier": "3.10.3"
   }

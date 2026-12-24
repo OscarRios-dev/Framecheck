@@ -3,3 +3,8 @@ reports/
 .env*
 *.log
 .DS_Store
+
+src-tauri/target/
+src-tauri/gen/
+src-tauri/media/
+src-tauri/runtime/

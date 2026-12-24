@@ -296,7 +296,9 @@
   </style>
   <header>
     <strong>Framecheck</strong><button id="save">Export JSON</button
-    ><label>Load video<input id="file" type="file" accept="video/*" /></label>
+    ><label
+      >Load original<input id="file" type="file" accept="video/*"
+    /></label>
   </header>
   <main>
     <div class="meta">
@@ -456,6 +458,20 @@
       "  /  " +
       (data.audio ? "First audio stream checked" : "No audio stream");
     $("end").textContent = stamp(data.duration);
+    const [num, den] = (data.frameRate || "0/1").split("/").map(Number);
+    $("scrub").onkeydown = (e) => {
+      if (["ArrowLeft", "ArrowRight"].includes(e.key)) {
+        e.preventDefault();
+        seek(
+          Math.max(
+            0,
+            current +
+              (e.key === "ArrowLeft" ? -1 : 1) *
+                (e.shiftKey ? 1 : num > 0 ? den / num : 1 / 30),
+          ),
+        );
+      }
+    };
     $("scrub").max = data.duration;
     $("scrub").oninput = (e) => seek(+e.target.value);
     player.ontimeupdate = () => {
@@ -517,6 +533,7 @@
           lanes.set(e.kind, lane);
         }
         const bar = document.createElement("button");
+        bar.tabIndex = -1;
         bar.event = e;
         bar.title = e.kind + " at " + stamp(e.start);
         bar.setAttribute("aria-label", bar.title);
@@ -553,9 +570,12 @@
           b.scrollIntoView({ block: "nearest" });
         };
       }
-      if (events.length)
+      if (events.length) {
         choose(events.includes(selected) ? selected : events[0]);
-      else {
+        const list = $("items"),
+          item = list.children[visible.indexOf(selected)];
+        list.scrollTop = item.offsetTop - list.firstChild.offsetTop;
+      } else {
         selected = null;
         refreshLoop();
         $("position").textContent = "";

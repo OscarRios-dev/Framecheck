@@ -1,0 +1,145 @@
+<!doctype html>
+<html lang="en">
+  <meta charset="utf-8" /><title>Framecheck</title
+  ><link rel="stylesheet" href="style.css" />
+  <header>
+    <img src="icon.png" width="32" alt="" /><strong>Framecheck</strong
+    ><span id="notice" role="status"></span
+    ><button id="stop" hidden>Stop queue</button
+    ><button id="history">History</button
+    ><button id="profiles">Review profile</button
+    ><button class="primary" id="open">Open files</button>
+  </header>
+  <main id="start">
+    <div class="gate">
+      <svg
+        width="110"
+        height="82"
+        viewBox="0 0 110 82"
+        fill="none"
+        stroke="currentColor"
+        stroke-width="3"
+      >
+        <path d="M22 3H3V22M88 3H107V22M3 60V79H22M88 79H107V60" />
+        <path d="M43 22L73 41L43 60Z" fill="currentColor" />
+      </svg>
+      <h1>Drop your video here</h1>
+      <p>Review black frames, freezes, audio and captions before delivery.</p>
+      <button class="primary" id="browse">Choose videos</button>
+      <p>MP4 · MOV · WebM · MKV · AVI · M4V</p>
+    </div>
+    <footer>
+      Files stay on this computer. Include matching SRT or VTT files to check
+      reading speed.
+    </footer>
+  </main>
+  <main hidden id="desk">
+    <div class="top">
+      <select aria-label="Review queue" id="queue"></select
+      ><span id="info"></span><button id="export">Export JSON</button>
+    </div>
+    <div class="grid">
+      <section>
+        <div id="screen">
+          <video playsinline controls></video
+          ><span id="fallback" hidden
+            >Preview unavailable. Use the timestamps in your editor.</span
+          >
+        </div>
+        <div class="row">
+          <output id="time"></output
+          ><button id="back" title="Previous frame (←)">◀│</button
+          ><button id="play">Play</button
+          ><button id="forward" title="Next frame (→)">│▶</button
+          ><button id="loop">Loop ±1 s</button><span id="end"></span>
+        </div>
+        <div id="timeline">
+          <canvas id="strip" width="1440" height="84"></canvas
+          ><canvas id="wave" width="1440" height="60"></canvas>
+          <div id="lanes"></div>
+          <i id="cursor"></i>
+        </div>
+        <input
+          id="seek"
+          type="range"
+          aria-label="Playhead"
+          min="0"
+          step=".001"
+        />
+        <div id="detail" role="status"></div>
+      </section>
+      <aside>
+        <div class="row">
+          <b id="count"></b
+          ><select id="filter" aria-label="Filter findings"></select>
+        </div>
+        <div class="row">
+          <button id="prev">← Previous</button><button id="next">Next →</button
+          ><span id="index"></span>
+        </div>
+        <div id="items"></div>
+        <div class="row">
+          <button id="review">Reviewed</button
+          ><button id="ignore">Intentional</button>
+        </div>
+        <span id="summary"></span>
+      </aside>
+    </div>
+  </main>
+  <dialog id="panel">
+    <form method="dialog">
+      <div class="row">
+        <h2>Local history</h2>
+        <button>Close</button>
+      </div>
+    </form>
+    <p>
+      Choose a report to compare its findings with the current export. Video
+      files are never copied.
+    </p>
+    <div id="records"></div>
+    <p id="diff"></p>
+    <button id="clear">Clear history</button>
+  </dialog>
+  <dialog id="settings">
+    <form id="rules">
+      <h2>Review profile</h2>
+      <p>Applies to the next scan. Presets are editable starting points.</p>
+      <label
+        >Preset<select id="preset">
+          <option>General</option>
+          <option>YouTube HD</option>
+          <option>Shorts / Reels</option>
+          <option>Podcast</option>
+          <option>Client delivery</option>
+        </select></label
+      ><label
+        >Expected size<input
+          id="size"
+          pattern="[1-9][0-9]*x[1-9][0-9]*"
+          placeholder="Any" /></label
+      ><label
+        >Caption characters / second<input
+          type="number"
+          min="1"
+          max="200"
+          id="cps"
+          required /></label
+      ><label>Require audio<input type="checkbox" id="require" /></label>
+      <label
+        >Save as<input id="custom" maxlength="32" placeholder="Optional name"
+      /></label>
+      <div class="row">
+        <button type="button" id="share">Export preset</button
+        ><button type="button" id="import">Import preset</button
+        ><input type="file" id="json" hidden accept=".json" />
+      </div>
+      <p id="feedback" role="status"></p>
+      <div class="row">
+        <button class="primary">Save profile</button
+        ><button type="button" id="cancel">Cancel</button>
+      </div>
+    </form>
+  </dialog>
+  <script type="module" src="app.js"></script>
+</html>

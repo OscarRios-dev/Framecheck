@@ -1,0 +1,281 @@
+* {
+  box-sizing: border-box;
+}
+:root {
+  color-scheme: dark;
+  --a: #ffb351;
+  --line: #34373d;
+  --muted: #acb3bf;
+}
+body {
+  margin: 0;
+  background: #121417;
+  color: #f6f6f6;
+  font:
+    14px/1.5 "Segoe UI",
+    system-ui;
+}
+header,
+.row,
+.top,
+label {
+  display: flex;
+  align-items: center;
+  gap: 9px;
+}
+header {
+  padding: 13px 24px;
+  border-bottom: 1px solid var(--line);
+  background: #191b1f;
+}
+strong {
+  font-size: 19px;
+  letter-spacing: -0.7px;
+}
+#notice {
+  margin-right: auto;
+  overflow-wrap: anywhere;
+  color: var(--a);
+  font-size: 13px;
+}
+button,
+input,
+select {
+  background: #24272d;
+  border: 1px solid #40444b;
+  border-radius: 5px;
+  padding: 8px 12px;
+  font: 500 13px system-ui;
+  color: inherit;
+  cursor: pointer;
+}
+button:hover,
+select:hover {
+  background: #383c43;
+}
+.primary,
+[aria-pressed="true"] {
+  background: var(--a);
+  color: #17181b;
+  border-color: transparent;
+  font-weight: 650;
+}
+.primary:hover {
+  background: #ffc883;
+}
+button:disabled {
+  opacity: 0.55;
+  cursor: default;
+}
+:focus-visible {
+  outline: 2px solid white;
+  outline-offset: 2px;
+}
+#start {
+  padding: 6vh 7vw;
+  text-align: center;
+}
+.gate {
+  height: 66vh;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-direction: column;
+  background: #171a1e;
+  border: 1px dashed #545961;
+  border-radius: 12px;
+}
+.gate svg,
+output {
+  color: var(--a);
+}
+h1 {
+  font-size: 32px;
+  letter-spacing: -1px;
+  margin: 22px 0 0;
+}
+p,
+footer,
+#info,
+#summary,
+#index,
+#end {
+  color: var(--muted);
+}
+#browse {
+  padding: 12px 24px;
+  margin-top: 16px;
+}
+footer {
+  margin: 24px;
+}
+#desk {
+  padding: 0 22px;
+}
+.top {
+  height: 62px;
+}
+#queue {
+  max-width: 40%;
+}
+#info {
+  margin-right: auto;
+  font-size: 13px;
+}
+.grid {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 305px;
+  gap: 20px;
+}
+#screen {
+  background: #050506;
+  position: relative;
+}
+video {
+  display: block;
+  width: 100%;
+  height: clamp(210px, calc(100vh - 415px), 65vh);
+}
+#fallback {
+  position: absolute;
+  inset: 30% 10% auto;
+  text-align: center;
+}
+.row {
+  padding: 9px 0;
+}
+output,
+#end,
+time {
+  font:
+    13px Consolas,
+    monospace;
+}
+output,
+#count,
+h2 {
+  margin-right: auto;
+}
+#end,
+#index {
+  margin-left: auto;
+}
+#timeline {
+  position: relative;
+  background: #1d2025;
+  cursor: crosshair;
+}
+canvas {
+  display: block;
+  width: 100%;
+  height: 42px;
+}
+#wave {
+  height: 28px;
+}
+#cursor {
+  position: absolute;
+  inset: 0 auto 0 0;
+  width: 2px;
+  background: white;
+  pointer-events: none;
+}
+#lanes div {
+  position: relative;
+  height: 14px;
+  border-top: 1px solid #111;
+}
+#lanes button {
+  position: absolute;
+  min-width: 3px;
+  height: 11px;
+  border: 0;
+  padding: 0;
+  border-radius: 1px;
+  background: var(--color);
+}
+#seek {
+  width: 100%;
+  margin: 4px 0;
+  accent-color: var(--a);
+}
+#detail {
+  overflow-wrap: anywhere;
+  padding-bottom: 14px;
+}
+aside {
+  border-left: 1px solid var(--line);
+  padding-left: 16px;
+  min-width: 0;
+}
+#items {
+  overflow: auto;
+  max-height: calc(100vh - 340px);
+}
+#items button,
+#records button {
+  width: 100%;
+  text-align: left;
+  display: block;
+  border: 0;
+  border-bottom: 1px solid var(--line);
+  background: transparent;
+  border-radius: 0;
+  padding: 13px;
+  overflow-wrap: anywhere;
+}
+#items button:before {
+  content: "";
+  display: inline-block;
+  background: var(--color);
+  width: 8px;
+  height: 8px;
+  margin-right: 9px;
+}
+#items button.active,
+#items button:hover,
+#records button:hover {
+  background: #292d33;
+  box-shadow: inset 2px 0 var(--color);
+}
+#items button:focus-visible {
+  outline-offset: -2px;
+}
+time {
+  float: right;
+}
+small {
+  display: block;
+  color: var(--muted);
+  margin-top: 6px;
+  font-size: 13px;
+}
+dialog {
+  background: #191c21;
+  color: inherit;
+  border: 1px solid #474a52;
+  border-radius: 10px;
+  padding: 24px;
+  width: 460px;
+}
+dialog::backdrop {
+  background: #0009;
+}
+label {
+  justify-content: space-between;
+  margin: 14px 0;
+}
+label input,
+label select {
+  width: 175px;
+}
+h2 {
+  margin-top: 0;
+}
+#records {
+  max-height: 42vh;
+  overflow: auto;
+}
+[hidden] {
+  display: none !important;
+}

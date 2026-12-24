@@ -1,0 +1,32 @@
+{
+  "productName": "Framecheck",
+  "version": "2.0.0-beta.1",
+  "identifier": "dev.oscarrios.framecheck",
+  "build": {
+    "frontendDist": "../desktop",
+    "beforeBuildCommand": "node prepare.cjs"
+  },
+  "app": {
+    "withGlobalTauri": true,
+    "windows": [
+      {
+        "title": "Framecheck",
+        "width": 1200,
+        "height": 780,
+        "minWidth": 900,
+        "minHeight": 620
+      }
+    ],
+    "security": {
+      "assetProtocol": { "enable": true, "scope": [] },
+      "csp": "default-src 'self'; connect-src ipc: http://ipc.localhost; media-src 'self' asset: http://asset.localhost; style-src 'self' 'unsafe-inline'; img-src 'self' data:"
+    }
+  },
+  "bundle": {
+    "active": true,
+    "windows": { "nsis": { "compression": "zlib" } },
+    "targets": ["nsis"],
+    "resources": { "runtime/": "" },
+    "icon": ["icons/icon.ico"]
+  }
+}

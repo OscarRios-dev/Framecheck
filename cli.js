@@ -5,6 +5,12 @@ import { resolve, basename } from "node:path";
 import { createInterface } from "node:readline";
 import { once } from "node:events";
 import { captions, detector } from "./analysis.js";
+if (process.argv.slice(2).includes("--help") || process.argv.length === 2) {
+  console.log(
+    "Usage: npm run scan -- clip.mp4 [--subs cues.srt] [--size 1920x1080] [--cps 20]\nTry npm run demo for a sample review.",
+  );
+  process.exit(process.argv.length === 2 ? 1 : 0);
+}
 const { positionals, values } = parseArgs({
   allowPositionals: true,
   options: {
@@ -33,7 +39,7 @@ const meta = JSON.parse(
       "error",
       ...input,
       "-show_entries",
-      "stream=index,codec_type,width,height,duration:stream_disposition=attached_pic:format=duration",
+      "stream=avg_frame_rate,index,codec_type,width,height,duration:stream_disposition=attached_pic:format=duration",
       "-of",
       "json",
     ],
@@ -69,7 +75,7 @@ const args = [
   "-map",
   "0:" + video.index,
   "-vf",
-  "showinfo=checksum=0,blackdetect=d=0.08:pic_th=0.98:pix_th=0.10,freezedetect=n=-50dB:d=1",
+  "showinfo=checksum=0,blackdetect=d=0:pic_th=0.98:pix_th=0.10,metadata=print,freezedetect=n=-50dB:d=1",
 ];
 if (audio)
   args.push(
@@ -99,7 +105,7 @@ createInterface({ input: proc.stderr }).on("line", (line) => {
       });
     previousSize = dimensions;
   }
-  if (/\[(?:Parsed_)?(?:blackdetect|freezedetect)[_ @]/.test(line))
+  if (/\[(?:Parsed_)?(?:metadata|freezedetect)[_ @]/.test(line))
     scan.line(line);
 });
 const [code] = await once(proc, "close");
@@ -109,6 +115,7 @@ events.sort((a, b) => a.start - b.start);
 const report = {
   name: basename(path),
   bytes: info.size,
+  frameRate: video.avg_frame_rate,
   duration,
   size,
   audio,

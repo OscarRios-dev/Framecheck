@@ -23,20 +23,19 @@ export function captions(text, limit) {
     const [start, end] = times;
     if (times.length !== 2 || end <= start)
       throw Error("Invalid caption duration");
-    const length = Array.from(
-      lines
-        .slice(index + 1)
-        .join(" ")
-        .replace(/<[^>]+>/g, "")
-        .trim(),
-    ).length;
+    const cue = lines
+      .slice(index + 1)
+      .join(" ")
+      .replace(/<[^>]+>/g, "")
+      .trim();
+    const length = Array.from(cue).length;
     const rate = length / (end - start);
     if (rate > limit)
       events.push({
         kind: "Fast caption",
         start,
         end,
-        detail: rate.toFixed(1) + " characters/s",
+        detail: rate.toFixed(1) + " characters/s · " + cue,
       });
   }
   if (!text.includes("-->")) throw Error("No timed cues found");
@@ -44,7 +43,7 @@ export function captions(text, limit) {
 }
 export function detector(duration) {
   const events = [];
-  let frozen, silent, time, peak;
+  let black, frozen, silent, time, peak;
   function add(kind, start, end, detail) {
     if (Number.isFinite(start) && end > start)
       events.push({ kind, start, end, detail });
@@ -54,13 +53,10 @@ export function detector(duration) {
       const match = value.match(new RegExp(key + "[:=] *([0-9.e+-]+)"));
       return match ? Number(match[1]) : undefined;
     };
-    if (value.includes("black_start:"))
-      add(
-        "Black frames",
-        number("black_start"),
-        number("black_end"),
-        "At least 98% dark pixels",
-      );
+    if (value.includes("lavfi.black_start="))
+      black = number("lavfi.black_start");
+    if (value.includes("lavfi.black_end="))
+      closeBlack(number("lavfi.black_end"));
     if (value.includes("freeze_start:")) frozen = number("freeze_start");
     if (value.includes("freeze_end:")) {
       add("Freeze", frozen, number("freeze_end"), "Little or no frame change");
@@ -91,7 +87,13 @@ export function detector(duration) {
       }
     }
   }
+  function closeBlack(end) {
+    if (end - black >= 0.08 - 1e-8)
+      add("Black frames", black, end, "At least 98% dark pixels");
+    black = undefined;
+  }
   function finish() {
+    closeBlack(duration);
     add("Freeze", frozen, duration, "Static through end of file");
     add("Silence", silent, duration, "Quiet through end of file");
     return events;
